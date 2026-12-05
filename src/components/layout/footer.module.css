@@ -1,0 +1,10 @@
+.footer { border-top: 1px solid var(--portfolio-border); background: var(--portfolio-background); }
+.inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.2rem; align-items: start; padding-block: 1.75rem; }
+.location { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin-bottom: .35rem; }
+.inner p { color: var(--portfolio-muted); font-size: .875rem; }
+.name { display: inline-block; font: 1.35rem var(--portfolio-display); margin-bottom: .25rem; }
+.inner nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.inner nav a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+@media (max-width: 720px) {
+  .inner { grid-template-columns: minmax(0, 1fr); padding-block-end: 3.5rem; }
+}

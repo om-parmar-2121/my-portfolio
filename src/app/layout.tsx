@@ -1,70 +1,26 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import { profileData } from "@/data/profile";
 import "./globals.css";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
-import { SmoothScroll } from "@/components/SmoothScroll";
+import "./theme.css";
+import { GeistSans } from "geist/font/sans";
+import { cn } from "@/lib/utils";
+import { isPreviewDeployment, siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Om Parmar — Full-Stack MERN Developer & Software Engineer",
-  description: "Computer Engineering student & Full-Stack MERN Developer building scalable web applications, secure REST APIs, and intuitive user experiences.",
-  keywords: [
-    "Om Parmar",
-    "Full-Stack Developer",
-    "MERN Stack",
-    "React.js",
-    "Node.js",
-    "Express.js",
-    "MongoDB",
-    "TypeScript",
-    "Tailwind CSS",
-    "Software Engineer",
-  ],
-  authors: [{ name: "Om Parmar" }],
-  openGraph: {
-    title: "Om Parmar — Full-Stack MERN Developer & Software Engineer",
-    description: "Building scalable web applications, secure REST APIs, and intuitive user experiences with clean architecture.",
-    url: "https://github.com/om-parmar-2121",
-    siteName: "Om Parmar Portfolio",
-    images: [
-      {
-        url: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80",
-        width: 1200,
-        height: 630,
-        alt: "Om Parmar Portfolio",
-      },
-    ],
-    locale: "en_US",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Om Parmar — Full-Stack MERN Developer & Software Engineer",
-    description: "Building scalable web applications, secure REST APIs, and intuitive user experiences.",
-    images: ["https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80"],
-  },
-  icons: {
-    icon: "/favicon.ico",
-  },
+  title: { default: "Om Parmar | Full-stack MERN developer", template: "%s | Om Parmar" },
+  description: profileData.tagline,
+  authors: [{ name: profileData.name }],
+  metadataBase: new URL(siteUrl),
+  robots: isPreviewDeployment ? { index: false, follow: false } : undefined,
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className="dark scroll-smooth">
-      <head>
-        <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" />
-      </head>
-      <body className="bg-[#080808] text-[#F5F5F7] antialiased selection:bg-[#CCFF00] selection:text-black">
-        <SmoothScroll>
-          <Navbar />
-          <main className="min-h-screen">
-            {children}
-          </main>
-          <Footer />
-        </SmoothScroll>
+    <html lang="en" className={cn("portfolio-theme", "font-sans", GeistSans.variable)}>
+      <body id="top" className="antialiased">
+        <a className="sr-only focus:not-sr-only focus:fixed focus:z-50 ui-button ui-button-primary" href="#content">Skip to content</a>
+        {children}
       </body>
     </html>
   );

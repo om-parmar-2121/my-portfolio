@@ -1,0 +1,27 @@
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1.2rem, 5vw, 4rem);
+  align-items: end;
+  border: 1px solid var(--portfolio-border);
+  border-radius: .6rem 3rem .6rem .6rem;
+  background: var(--portfolio-tint);
+  padding: clamp(1.4rem, 5vw, 4rem);
+}
+.panel h2 { margin-block: .35rem .75rem; }
+.details { min-width: 0; border-top: 1px solid var(--portfolio-border); padding-top: 1rem; }
+.email { display: inline-block; font: clamp(1.05rem, 2.25vw, 1.75rem)/1.24 var(--portfolio-display); color: var(--portfolio-primary); overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: .17em; }
+@media (max-width: 720px) { .panel { grid-template-columns: minmax(0, 1fr); } }
+.form { grid-column: 1 / -1; border-top: 1px solid var(--portfolio-border); padding-top: 1.2rem; }
+.form h3 { font-size: var(--portfolio-type-card); margin-bottom: .75rem; }
+.form fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem 1rem; min-width: 0; }
+.form fieldset > div:nth-child(n + 3) { grid-column: 1 / -1; }
+.form label { display: block; margin-bottom: .3rem; font-weight: var(--portfolio-weight-strong); }
+.form .formNote, .form .formError { font-size: var(--portfolio-type-meta); margin-top: .3rem; }
+.formNote { color: var(--portfolio-muted); }
+.formError { color: var(--portfolio-error); }
+.form [aria-invalid="true"] { border-color: var(--portfolio-error); }
+.form button { justify-self: start; }
+.form button:disabled { opacity: .7; cursor: default; }
+.form textarea { resize: vertical; }
+@media (max-width: 540px) { .form fieldset { grid-template-columns: minmax(0, 1fr); } }

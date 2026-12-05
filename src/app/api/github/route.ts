@@ -1,115 +1,49 @@
-// ==========================================
-// GitHub API Route — Fetches real contribution data
-// ==========================================
-import { NextResponse } from "next/server";
+import { STATS_CONFIG } from "@/data/stats";
+import { activityRoute, count, fetchActivityJSON, record } from "@/lib/server/activity";
 
-interface GqlContributionDay {
-  contributionCount: number;
-  date: string;
-  color: string;
-  weekday: number;
-}
+export const dynamic = "force-dynamic";
+const { username } = STATS_CONFIG.github;
 
-interface GqlContributionWeek {
-  contributionDays: GqlContributionDay[];
-}
-
-export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const username = searchParams.get("username") || "om-parmar-2121";
-
-  try {
-    const token = process.env.GITHUB_TOKEN;
-
-    if (token) {
-      const query = `
-        query($username: String!) {
-          user(login: $username) {
-            contributionsCollection {
-              contributionCalendar {
-                totalContributions
-                weeks {
-                  contributionDays {
-                    contributionCount
-                    date
-                    color
-                    weekday
-                  }
-                }
-              }
-            }
-          }
-        }
-      `;
-
-      const response = await fetch("https://api.github.com/graphql", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-          "User-Agent": "Portfolio-App",
-        },
-        body: JSON.stringify({ query, variables: { username } }),
-        next: { revalidate: 1800 }, // Cache for 30 minutes
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        const calendar = data?.data?.user?.contributionsCollection?.contributionCalendar;
-
-        if (calendar && calendar.weeks) {
-          const days = calendar.weeks.flatMap((week: GqlContributionWeek) =>
-            week.contributionDays.map((day: GqlContributionDay) => ({
-              date: day.date,
-              count: day.contributionCount,
-              level: getLevel(day.contributionCount),
-            }))
-          );
-
-          return NextResponse.json({
-            success: true,
-            totalContributions: calendar.totalContributions,
-            days,
-          });
-        }
-      }
-    }
-
-    // Public fallback (if GITHUB_TOKEN is not set or rate-limited)
-    const publicRes = await fetch(
-      `https://github-contributions-api.jogruber.de/v4/${username}?y=last`,
-      { next: { revalidate: 1800 } }
-    );
-
-    if (publicRes.ok) {
-      const publicData = await publicRes.json();
-      const days = (publicData.contributions || []).map((day: { date: string; count: number; level: number }) => ({
-        date: day.date,
-        count: day.count,
-        level: Math.min(day.level, 4) as 0 | 1 | 2 | 3 | 4,
-      }));
-
-      const totalContributions =
-        publicData.total?.lastYear ??
-        days.reduce((sum: number, d: { count: number }) => sum + d.count, 0);
-
-      return NextResponse.json({
-        success: true,
-        totalContributions,
-        days,
-      });
-    }
-
-    return NextResponse.json({ success: false, error: "Could not fetch GitHub data" }, { status: 500 });
-  } catch (error) {
-    return NextResponse.json({ success: false, error: "GitHub API error" }, { status: 500 });
+function day(value: unknown, countKey: string) {
+  const item = record(value);
+  if (!item || typeof item.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(item.date) || !Number.isFinite(Date.parse(item.date))) {
+    throw new Error("Invalid calendar day.");
   }
+  const amount = count(item[countKey]);
+  const level = amount === 0 ? 0 : amount <= 2 ? 1 : amount <= 5 ? 2 : amount <= 9 ? 3 : 4;
+  return { date: item.date, count: amount, level };
 }
 
-function getLevel(count: number): 0 | 1 | 2 | 3 | 4 {
-  if (count === 0) return 0;
-  if (count <= 2) return 1;
-  if (count <= 5) return 2;
-  if (count <= 9) return 3;
-  return 4;
-}
+export const GET = activityRoute("username", username, async () => {
+  const token = process.env.GITHUB_TOKEN;
+  if (token) {
+    try {
+      const response = record(await fetchActivityJSON("https://api.github.com/graphql", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + token, "Content-Type": "application/json", "User-Agent": "Portfolio-App" },
+        body: JSON.stringify({
+          query: "query ($username: String!) { user(login: $username) { contributionsCollection { contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } } } } }",
+          variables: { username },
+        }),
+      }));
+      const calendar = record(record(record(record(response?.data)?.user)?.contributionsCollection)?.contributionCalendar);
+      if (!Array.isArray(calendar?.weeks)) throw new Error("Missing contribution calendar.");
+      const totalContributions = count(calendar.totalContributions);
+      const days = calendar.weeks.flatMap((week: unknown) => {
+        const entries = record(week)?.contributionDays;
+        if (!Array.isArray(entries)) throw new Error("Invalid calendar week.");
+        return entries.map((entry: unknown) => day(entry, "contributionCount"));
+      });
+      if (!days.length && totalContributions) throw new Error("Incomplete calendar.");
+      return { data: { totalContributions, days }, source: "platform", empty: totalContributions === 0 };
+    } catch {
+      // A failed or invalid primary response can fall back to the public calendar.
+    }
+  }
+
+  const response = record(await fetchActivityJSON("https://github-contributions-api.jogruber.de/v4/" + encodeURIComponent(username) + "?y=last"));
+  if (!Array.isArray(response?.contributions)) throw new Error("Missing public calendar.");
+  const days = response.contributions.map((entry: unknown) => day(entry, "count"));
+  const totalContributions = days.reduce((total, entry) => total + entry.count, 0);
+  return { data: { totalContributions, days }, source: "proxy", empty: totalContributions === 0 };
+});

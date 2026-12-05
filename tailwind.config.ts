@@ -4,37 +4,35 @@ const config: Config = {
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/features/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
-  darkMode: "class",
   theme: {
     extend: {
       colors: {
-        background: "#0A0A0A",
+        background: "var(--portfolio-background)",
         surface: {
-          DEFAULT: "#121212",
-          subtle: "#181818",
-          card: "#141414",
-          border: "rgba(255, 255, 255, 0.08)",
-          hover: "rgba(255, 255, 255, 0.04)",
+          DEFAULT: "var(--portfolio-surface)",
+          subtle: "var(--portfolio-tint)",
+          border: "var(--portfolio-border)",
         },
         foreground: {
-          DEFAULT: "#F5F5F5",
-          muted: "#8A8A8A",
-          subtle: "#555555",
+          DEFAULT: "var(--portfolio-text)",
+          muted: "var(--portfolio-muted)",
         },
         accent: {
-          DEFAULT: "#CCFF00", // Electric lime
-          hover: "#b3e600",
-          glow: "rgba(204, 255, 0, 0.15)",
-          cyan: "#38BDF8",
-          orange: "#FF6B00",
+          DEFAULT: "var(--portfolio-primary)",
+          hover: "var(--portfolio-primary-hover)",
+          ink: "var(--portfolio-on-primary)",
+          secondary: "var(--portfolio-secondary)",
         },
+        error: "var(--portfolio-error)",
+        focus: "var(--portfolio-focus)",
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "Inter", "sans-serif"],
-        display: ["var(--font-archivo)", "Archivo", "sans-serif"],
-        mono: ["var(--font-mono)", "monospace"],
+        sans: ["var(--portfolio-body)"],
+        display: ["var(--portfolio-display)"],
+        mono: ["ui-monospace", "Consolas", "monospace"],
       },
       animation: {
         "marquee-slow": "marquee 35s linear infinite",
@@ -57,7 +55,7 @@ const config: Config = {
         },
       },
       backgroundImage: {
-        "grid-pattern": "radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px)",
+        "grid-pattern": "radial-gradient(circle, var(--portfolio-border) 1px, transparent 1px)",
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
       },
     },

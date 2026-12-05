@@ -6,20 +6,20 @@ import { Star, Quote } from "lucide-react";
 
 export const Testimonials: React.FC = () => {
   return (
-    <section className="py-24 sm:py-32 relative border-b border-white/[0.06] bg-neutral-950/40">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-24 sm:py-32 relative border-b border-surface-border bg-surface">
+      <div className="site-container">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-white/10 text-xs font-mono text-neutral-400 mb-4">
+            <div className="ui-label mb-4">
               <span className="text-accent font-mono">04 //</span>
               <span className="tracking-widest uppercase">ENDORSEMENTS</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white font-display uppercase">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-foreground font-display uppercase">
               What Founders Say.
             </h2>
           </div>
-          <p className="text-sm sm:text-base text-neutral-400 max-w-md font-normal">
+          <p className="text-sm sm:text-base text-foreground-muted max-w-md font-normal">
             Trusted by venture-backed founders, agency owners, and engineering leaders across the globe.
           </p>
         </div>
@@ -29,7 +29,7 @@ export const Testimonials: React.FC = () => {
           {testimonialsData.map((item) => (
             <div
               key={item.id}
-              className="p-8 sm:p-10 rounded-3xl bg-surface/80 border border-white/[0.08] hover:border-white/20 transition-all duration-300 flex flex-col justify-between"
+              className="ui-card p-8 sm:p-10 hover:border-surface-border transition-all duration-300 flex flex-col justify-between"
             >
               <div>
                 {/* Rating & Project Badge */}
@@ -39,30 +39,30 @@ export const Testimonials: React.FC = () => {
                       <Star key={i} className="w-4 h-4 fill-accent text-accent" />
                     ))}
                   </div>
-                  <span className="px-2.5 py-1 rounded bg-white/[0.04] border border-white/[0.06] text-[10px] font-mono text-neutral-400 uppercase tracking-wider">
+                  <span className="px-2.5 py-1 rounded bg-surface-subtle border border-surface-border text-[10px] font-mono text-foreground-muted uppercase tracking-wider">
                     {item.projectTag}
                   </span>
                 </div>
 
                 {/* Quote Text */}
-                <p className="text-neutral-200 text-base sm:text-lg leading-relaxed mb-8 italic font-light">
-                  "{item.content}"
+                <p className="text-foreground-muted text-base sm:text-lg leading-relaxed mb-8 italic font-light">
+                  &quot;{item.content}&quot;
                 </p>
               </div>
 
               {/* Author Info */}
-              <div className="pt-6 border-t border-white/[0.06] flex items-center gap-4">
+              <div className="pt-6 border-t border-surface-border flex items-center gap-4">
                 <img
                   src={item.avatar}
                   alt={item.name}
-                  className="w-12 h-12 rounded-full object-cover border border-white/10"
+                  className="w-12 h-12 rounded-full object-cover border border-surface-border"
                   loading="lazy"
                 />
                 <div>
-                  <h4 className="text-sm font-bold text-white font-display">
+                  <h4 className="text-sm font-bold text-foreground font-display">
                     {item.name}
                   </h4>
-                  <p className="text-xs text-neutral-400 font-mono">
+                  <p className="text-xs text-foreground-muted font-mono">
                     {item.role} • <span className="text-accent">{item.company}</span>
                   </p>
                 </div>

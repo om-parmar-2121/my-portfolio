@@ -1,94 +1,55 @@
-// ==========================================
-// LeetCode API Route — Fetches real stats from LeetCode's GraphQL
-// ==========================================
-import { NextResponse } from "next/server";
+import { STATS_CONFIG } from "@/data/stats";
+import { activityRoute, count, fetchActivityJSON, record } from "@/lib/server/activity";
 
-export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const username = searchParams.get("username") || "om_parmar57385";
+export const dynamic = "force-dynamic";
+const { username } = STATS_CONFIG.leetcode;
 
-  try {
-    const query = `
-      query userProblemsSolved($username: String!) {
-        allQuestionsCount {
-          difficulty
-          count
-        }
-        matchedUser(username: $username) {
-          submitStatsGlobal {
-            acSubmissionNum {
-              difficulty
-              count
-            }
-          }
-          profile {
-            ranking
-          }
-        }
-      }
-    `;
-
-    const response = await fetch("https://leetcode.com/graphql", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Referer: "https://leetcode.com",
-      },
-      body: JSON.stringify({ query, variables: { username } }),
-      next: { revalidate: 3600 },
-    });
-
-    if (response.ok) {
-      const data = await response.json();
-      const allQuestions = data?.data?.allQuestionsCount;
-      const acSubmissions = data?.data?.matchedUser?.submitStatsGlobal?.acSubmissionNum;
-      const ranking = data?.data?.matchedUser?.profile?.ranking;
-
-      if (allQuestions && acSubmissions) {
-        const findCount = (arr: Array<{ difficulty: string; count: number }>, diff: string) =>
-          arr.find((x) => x.difficulty === diff)?.count || 0;
-
-        const result = {
-          success: true,
-          totalSolved: findCount(acSubmissions, "All"),
-          totalQuestions: findCount(allQuestions, "All"),
-          easySolved: findCount(acSubmissions, "Easy"),
-          totalEasy: findCount(allQuestions, "Easy"),
-          mediumSolved: findCount(acSubmissions, "Medium"),
-          totalMedium: findCount(allQuestions, "Medium"),
-          hardSolved: findCount(acSubmissions, "Hard"),
-          totalHard: findCount(allQuestions, "Hard"),
-          ranking: ranking || 0,
-        };
-
-        return NextResponse.json(result);
-      }
-    }
-
-    // Fallback: Use alfa-leetcode-api (a public LeetCode API proxy)
-    const fallbackRes = await fetch(
-      `https://alfa-leetcode-api.onrender.com/userProfile/${username}`,
-      { next: { revalidate: 3600 } }
-    );
-
-    if (fallbackRes.ok) {
-      const fallbackData = await fallbackRes.json();
-      return NextResponse.json({
-        success: true,
-        totalSolved: fallbackData.totalSolved || 0,
-        totalQuestions: fallbackData.totalQuestions || 0,
-        easySolved: fallbackData.easySolved || 0,
-        totalEasy: fallbackData.totalEasy || 0,
-        mediumSolved: fallbackData.mediumSolved || 0,
-        totalMedium: fallbackData.totalMedium || 0,
-        hardSolved: fallbackData.hardSolved || 0,
-        totalHard: fallbackData.totalHard || 0,
-        ranking: fallbackData.ranking || 0,
-      });
-    }
-
-    return NextResponse.json({ success: false, error: "Could not fetch LeetCode data" }, { status: 500 });
-  } catch (error) {
-    return NextResponse.json({ success: false, error: "LeetCode API error" }, { status: 500 });
-  }
+function getCount(value: unknown, difficulty: string) {
+  if (!Array.isArray(value)) throw new Error("Missing question counts.");
+  return count(record(value.find((entry: unknown) => record(entry)?.difficulty === difficulty))?.count);
 }
+
+function dataFromProxy(value: unknown) {
+  const data = record(value);
+  return {
+    totalSolved: count(data?.totalSolved), totalQuestions: count(data?.totalQuestions),
+    easySolved: count(data?.easySolved), totalEasy: count(data?.totalEasy),
+    mediumSolved: count(data?.mediumSolved), totalMedium: count(data?.totalMedium),
+    hardSolved: count(data?.hardSolved), totalHard: count(data?.totalHard),
+  };
+}
+
+function validated(data: ReturnType<typeof dataFromProxy>) {
+  if (!data.totalQuestions || !data.totalEasy || !data.totalMedium || !data.totalHard ||
+      data.totalSolved > data.totalQuestions || data.easySolved > data.totalEasy ||
+      data.mediumSolved > data.totalMedium || data.hardSolved > data.totalHard) {
+    throw new Error("Incomplete LeetCode counts.");
+  }
+  return data;
+}
+
+export const GET = activityRoute("username", username, async () => {
+  try {
+    const response = record(await fetchActivityJSON("https://leetcode.com/graphql", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Referer: "https://leetcode.com" },
+      body: JSON.stringify({
+        query: "query ($username: String!) { allQuestionsCount { difficulty count } matchedUser(username: $username) { submitStatsGlobal { acSubmissionNum { difficulty count } } } }",
+        variables: { username },
+      }),
+    }));
+    const raw = record(response?.data);
+    const questions = raw?.allQuestionsCount;
+    const solved = record(record(raw?.matchedUser)?.submitStatsGlobal)?.acSubmissionNum;
+    const data = validated({
+      totalSolved: getCount(solved, "All"), totalQuestions: getCount(questions, "All"),
+      easySolved: getCount(solved, "Easy"), totalEasy: getCount(questions, "Easy"),
+      mediumSolved: getCount(solved, "Medium"), totalMedium: getCount(questions, "Medium"),
+      hardSolved: getCount(solved, "Hard"), totalHard: getCount(questions, "Hard"),
+    });
+    return { data, source: "platform", empty: data.totalSolved === 0 };
+  } catch {
+    const data = validated(dataFromProxy(await fetchActivityJSON("https://alfa-leetcode-api.onrender.com/userProfile/" + encodeURIComponent(username))));
+    return { data, source: "proxy", empty: data.totalSolved === 0 };
+  }
+});

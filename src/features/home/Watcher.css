@@ -1,0 +1,125 @@
+﻿.eyt {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  display: grid;
+  place-items: center;
+}
+
+.eyt-ball {
+  display: block;
+  width: min(var(--eyt-size, 100px), var(--eyt-limit, 180px));
+  height: min(var(--eyt-size, 100px), var(--eyt-limit, 180px));
+  overflow: visible;
+}
+
+.eyt-body { fill: var(--fill-slab, #ffffff); }
+.eyt-eye { fill: var(--fill-on, #0b0b0d); }
+
+.eyt-trigger {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 24%;
+  cursor: pointer;
+  transform-origin: center;
+  transition: scale 420ms cubic-bezier(.24, 1.34, .38, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.eyt-trigger:active {
+  scale: .96;
+  transition-duration: 160ms;
+  transition-timing-function: ease;
+}
+
+.eyt-say {
+  position: absolute;
+  left: calc(50% + var(--eyt-size, 100px) * .36);
+  top: calc(50% + var(--eyt-size, 100px) * .3);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 34px;
+  padding: 6px 16px;
+  border-radius: 6px 14px 14px 14px;
+  background: var(--tint, var(--portfolio-primary));
+  box-shadow: inset 0 -1.5px 0 rgb(0 0 0 / 10%);
+  color: #fff;
+  font: 400 .8125rem/1.35 var(--portfolio-body);
+  transform-origin: top left;
+  opacity: 0;
+  scale: .85;
+  pointer-events: none;
+  transition: opacity 160ms ease, scale 220ms cubic-bezier(.24, 1.34, .38, 1);
+}
+
+.eyt-say[data-on] { opacity: 1; scale: 1; }
+.eyt-caret {
+  flex: 0 0 1.5px;
+  height: 13px;
+  border-radius: 1px;
+  background: currentColor;
+  animation: watcher-caret 1s steps(1) infinite;
+}
+
+@keyframes watcher-caret { 50% { opacity: 0; } }
+
+/* Only the face occupies space in the viewport corner. */
+.studio-bot {
+  position: fixed;
+  right: calc(1rem + env(safe-area-inset-right, 0px));
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  z-index: 20;
+  --fill-slab: var(--portfolio-surface);
+  --fill-on: var(--portfolio-primary);
+  display: grid;
+  justify-items: end;
+}
+
+.studio-bot[hidden] { display: none; }
+.studio-bot-toggle {
+  min-height: 44px;
+  padding: .3rem .65rem;
+  border: 1px solid var(--portfolio-border);
+  border-radius: 999px;
+  background: var(--portfolio-surface);
+  color: var(--portfolio-primary);
+  font-size: .8125rem;
+  font-weight: 650;
+}
+.studio-bot-toggle:hover { background: var(--portfolio-tint); }
+
+.studio-bot .eyt { width: auto; height: auto; }
+.studio-bot .eyt-body { stroke: var(--portfolio-border); stroke-width: 1; }
+.studio-bot .eyt-ball { filter: drop-shadow(0 6px 10px rgb(64 32 43 / 16%)); }
+.studio-bot .eyt-say {
+  left: auto;
+  right: 0;
+  top: auto;
+  bottom: calc(100% + .25rem);
+  width: max-content;
+  max-width: min(14rem, calc(100vw - 2rem - env(safe-area-inset-right, 0px)));
+  border-radius: 14px 14px 6px 14px;
+  transform-origin: bottom right;
+}
+
+@media (max-width: 800px), (hover: none) {
+  .studio-bot {
+    position: relative;
+    inset: auto;
+    max-width: var(--portfolio-width);
+    margin: 0 auto 1rem;
+    padding-inline: var(--portfolio-gutter);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .5rem;
+    --eyt-limit: 52px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (hover: none) {
+  .eyt-trigger, .eyt-say { transition: none; scale: 1; }
+  .eyt-caret { animation: none; }
+}
