@@ -21,13 +21,13 @@ function hasActivityDetails(value: unknown): value is ActivityDetails {
     typeof details.fetchedAt === "string" && Number.isFinite(Date.parse(details.fetchedAt));
 }
 
-export function useActivityData<T>(path: string, isValid: (value: unknown) => value is T) {
+export function useActivityData<T>(path: string, isValid: (value: unknown) => value is T, timeoutMs = 9_000) {
   const [result, setResult] = useState<Result<T>>({ status: "loading" });
 
   useEffect(() => {
     const request = new AbortController();
     let active = true;
-    const timeout = window.setTimeout(() => request.abort(), 9_000);
+    const timeout = window.setTimeout(() => request.abort(), timeoutMs);
     async function fetchActivity() {
       try {
         const response = await fetch(path, { signal: request.signal });
@@ -47,7 +47,7 @@ export function useActivityData<T>(path: string, isValid: (value: unknown) => va
       window.clearTimeout(timeout);
       request.abort();
     };
-  }, [path, isValid]);
+  }, [path, isValid, timeoutMs]);
 
   return result;
 }

@@ -24,3 +24,25 @@ export interface GitHubCalendarData {
   totalContributions: number;
   days: ContributionDay[];
 }
+
+export const difficulties = ["Easy", "Medium", "Hard"] as const;
+export type Difficulty = (typeof difficulties)[number];
+
+export type ContestRating =
+  | { status: "rated"; value: number }
+  | { status: "unrated" | "unavailable" };
+
+export interface LeetCodeData {
+  totalSolved: number;
+  difficulty: Record<Difficulty, { solved: number; available: number | null }>;
+  contestRating: ContestRating;
+}
+
+export interface CodeforcesData {
+  currentRating: number | null;
+  totalSolved: number;
+  buckets: { rating: number; solved: number }[];
+  unrated: number;
+  complete: boolean;
+  unidentified: number;
+}
