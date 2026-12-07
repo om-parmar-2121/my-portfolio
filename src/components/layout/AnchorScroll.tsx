@@ -9,6 +9,12 @@ export function AnchorScroll() {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let stop: (() => void) | undefined;
 
+    const header = document.querySelector("header");
+    const measure = () => document.documentElement.style.setProperty("--header-height", (header?.offsetHeight || 0) + "px");
+    const observer = new ResizeObserver(measure);
+    if (header) observer.observe(header);
+    measure();
+
     function configure() {
       stop?.();
       stop = undefined;
@@ -52,6 +58,8 @@ export function AnchorScroll() {
     configure();
     motion.addEventListener("change", configure);
     return () => {
+      observer.disconnect();
+      document.documentElement.style.removeProperty("--header-height");
       motion.removeEventListener("change", configure);
       stop?.();
     };

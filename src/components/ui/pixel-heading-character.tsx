@@ -103,7 +103,9 @@ export interface PixelHeadingProps extends React.ComponentProps<"h1"> {
    * The heading level to render.
    * @default "h1"
    */
-  as?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
+  as?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "span"
+  /** Keep the selected pixel font fixed for readouts such as clocks. */
+  staticFont?: boolean
   /**
    * Interval in ms between font changes per character.
    * @default 150
@@ -228,6 +230,7 @@ export interface PixelHeadingProps extends React.ComponentProps<"h1"> {
  * ```
  */
 export function PixelHeading({
+  staticFont = false,
   children,
   as: Tag = "h1",
   className,
@@ -348,6 +351,7 @@ export function PixelHeading({
 
   /* ── Start / stop cycling ── */
   const startCycling = useCallback(() => {
+    if (staticFont || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     // Clear any existing interval first to avoid stacking
     if (intervalRef.current) {
       clearInterval(intervalRef.current)
@@ -358,7 +362,7 @@ export function PixelHeading({
     intervalRef.current = setInterval(() => {
       setMsElapsed((prev) => prev + TICK_MS)
     }, TICK_MS)
-  }, [])
+  }, [staticFont])
 
   const stopCycling = useCallback(() => {
     if (autoPlay) {
@@ -423,8 +427,10 @@ export function PixelHeading({
       ? (charFonts.find((f) => f !== -1) ?? defaultFontIndex)
       : 0
 
+  const Wrapper = Tag === "span" ? "span" : "div"
+
   return (
-    <div
+    <Wrapper
       data-slot="pixel-heading"
       className="inline-flex flex-col items-start gap-2"
     >
@@ -432,7 +438,7 @@ export function PixelHeading({
         data-state={isActive || autoPlay ? "active" : "idle"}
         data-mode={mode}
         aria-label={prefix ? `${prefix} ${text}` : text}
-        tabIndex={0}
+        tabIndex={staticFont ? undefined : 0}
         className={cn(
           "cursor-default select-none",
           "focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
@@ -523,6 +529,6 @@ export function PixelHeading({
           {activeLabel}
         </output>
       )}
-    </div>
+    </Wrapper>
   )
 }

@@ -1,18 +1,28 @@
-.section { background: var(--portfolio-tint); border-block: 1px solid var(--portfolio-border); }
-.bio { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(1.5rem, 5vw, 5rem); }
-.bio h2 { margin-block: .35rem 1rem; }
-.location { margin-bottom: .6rem; color: var(--portfolio-muted); }
-.notes { display: grid; gap: 1rem; align-self: center; }
-.notes p:first-child { font: 1.35rem/1.45 var(--portfolio-display); }
-.notes p + p { color: var(--portfolio-muted); }
-.capabilities { margin-top: clamp(2rem, 5vw, 4rem); }
-.capabilities h3 { font: 1.65rem var(--portfolio-display); margin-bottom: .8rem; }
-.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; }
-.capability { padding: clamp(1rem, 2.5vw, 1.5rem); }
-.capability h4 { font: 1.45rem var(--portfolio-display); margin-bottom: .4rem; }
-.capability p { color: var(--portfolio-muted); }
-.inventory { margin-top: .9rem; }
-.inventory summary { min-height: 2.75rem; padding-block: .55rem; cursor: pointer; font-weight: 650; color: var(--portfolio-primary); }
-@media (max-width: 720px) {
-  .bio, .grid { grid-template-columns: minmax(0, 1fr); }
+.section { border-bottom: 1px solid var(--rule); }
+.layout {
+  display: grid;
+  grid-template-columns: minmax(9rem, 1fr) minmax(0, 3.3fr);
+  gap: clamp(1.5rem, 6vw, 6rem);
+  padding-block: clamp(3.6rem, 9vw, 9rem);
+}
+.sidebar {
+  align-self: start;
+  border-top: 1px solid var(--rule);
+  padding-top: 1rem;
+}
+.sidebar h2 { font: 650 .8rem/1.4 var(--meta); text-transform: uppercase; letter-spacing: .14em; color: var(--interactive); }
+.sidebar p { margin-block: 1rem .2rem; color: var(--sky-muted); font-size: .95rem; }
+.sidebar a { display: inline-flex; align-items: center; gap: .3rem; min-height: 44px; font-size: .85rem; }
+.statement {
+  max-width: 27ch;
+  font: 400 clamp(1.95rem, 4.4vw, 4.7rem)/1.13 var(--portfolio-display);
+  letter-spacing: -.038em;
+}
+.statement em { color: var(--gold); font-weight: 400; }
+@media (prefers-reduced-motion: reduce) {
+  .statement span { color: var(--starlight) !important; }
+}
+@media (max-width: 680px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .sidebar p { margin-top: .6rem; }
 }

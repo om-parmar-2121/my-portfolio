@@ -1,0 +1,70 @@
+.crossing {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  height: clamp(11.5rem, 21vw, 19rem);
+  display: grid;
+  align-items: center;
+  margin-block: clamp(.6rem, 3vw, 2.5rem) 0;
+}
+.band {
+  grid-area: 1 / 1;
+  width: 108%;
+  margin-left: -4%;
+  overflow: hidden;
+  background: var(--raised);
+  border-block: 1px solid var(--portfolio-control-border);
+  color: var(--starlight);
+  transform: rotate(4deg);
+  box-shadow: 0 .55rem 1.8rem rgb(2 6 16 / 32%);
+}
+.band + .band {
+  background: #d8eaff;
+  border-color: #d8eaff;
+  color: var(--night);
+  transform: rotate(-4deg);
+}
+.track { display: flex; width: max-content; animation: slide 46s linear infinite; }
+.band + .band .track { animation-direction: reverse; animation-duration: 54s; }
+.repeat {
+  display: flex;
+  min-width: 108vw;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-around;
+}
+.repeat > span {
+  display: inline-flex;
+  align-items: center;
+  flex: 1 0 auto;
+  justify-content: space-around;
+  gap: clamp(1.1rem, 2.6vw, 2.5rem);
+  padding: .62em clamp(.65rem, 1.4vw, 1.25rem);
+  white-space: nowrap;
+  font: 700 clamp(1.22rem, 2.7vw, 2.7rem)/1 var(--condensed);
+  text-transform: uppercase;
+  letter-spacing: -.015em;
+}
+.star { width: .28em; aspect-ratio: 1; rotate: 45deg; background: currentColor; opacity: .65; }
+@keyframes slide { to { transform: translateX(-50%); } }
+@media (hover: hover) {
+  .crossing:has(.band:hover) .track { animation-play-state: paused; }
+}
+@media (max-width: 640px) {
+  .band { transform: rotate(7deg); }
+  .band + .band { transform: rotate(-7deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track { animation: none; }
+  .repeat + .repeat { display: none; }
+  .repeat { width: 108vw; min-width: 0; padding-inline: 6vw; }
+  .repeat > span { font-size: clamp(.85rem, 2vw, 1.35rem); }
+  .band { translate: 0 -13%; }
+  .band + .band { translate: 0 13%; }
+}
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+  .repeat { flex-wrap: wrap; justify-content: center; padding-block: .3rem; }
+  .repeat > span { padding: .25em .4rem; flex: 0 0 auto; gap: .4rem; }
+  .band { translate: 0 -30%; }
+  .band + .band { translate: 0 30%; }
+}

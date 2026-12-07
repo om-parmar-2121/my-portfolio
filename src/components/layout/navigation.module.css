@@ -1,4 +1,7 @@
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
   border-bottom: 1px solid var(--portfolio-border);
   background: var(--portfolio-background);
 }
@@ -23,19 +26,18 @@
   min-height: 2.75rem;
 }
 
-.brand span {
-  display: grid;
-  place-items: center;
-  width: 2.4rem;
+.brand img {
+  width: 3.125rem;
+  height: 3.125rem;
+  flex-shrink: 0;
+  object-fit: cover;
   aspect-ratio: 1;
-  border: 1px solid var(--portfolio-border);
   border-radius: 50%;
-  color: var(--portfolio-primary);
-  font: italic 1rem var(--portfolio-display);
 }
 
 .nav nav { gap: clamp(.15rem, 1vw, 1rem); }
 .nav nav a {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -43,17 +45,40 @@
   min-height: 2.75rem;
   padding-inline: .45rem;
   border-radius: var(--portfolio-radius-control);
-  font-size: .9rem;
+  font: 600 .75rem/1.2 var(--meta);
+  letter-spacing: .09em;
+  text-transform: uppercase;
   color: var(--portfolio-muted);
   transition: background-color var(--portfolio-transition), color var(--portfolio-transition);
 }
+.nav nav a::after {
+  content: "";
+  position: absolute;
+  inset: auto .45rem .27rem;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--interactive) 40%, var(--gold) 64%, transparent);
+  box-shadow: 0 0 9px var(--interactive);
+  transform: scaleX(.25);
+  opacity: 0;
+  transition: transform 220ms ease-out, opacity 160ms ease-out;
+  pointer-events: none;
+}
 .nav nav a:focus-visible, .nav nav a:active { background: var(--portfolio-tint); color: var(--portfolio-primary); }
+.nav nav a:is(:focus-visible, :active)::after { transform: scaleX(1); opacity: 1; }
 @media (hover: hover) {
   .nav nav a:hover { background: var(--portfolio-tint); color: var(--portfolio-primary); }
+  .nav nav a:hover::after { transform: scaleX(1); opacity: 1; }
 }
-@media (prefers-reduced-motion: reduce) { .nav nav a { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .nav nav a, .nav nav a::after { transition: none; }
+}
+@media (min-width: 721px) {
+  .nav { display: grid; grid-template-columns: 1fr auto 1fr; }
+  .brand { justify-self: start; }
+}
 @media (max-width: 720px) {
   .nav { gap: .25rem .6rem; padding-block: .5rem .25rem; }
   .nav nav { order: 3; flex: 1 0 100%; gap: .15rem; margin-inline: -.3rem; }
-  .nav nav a { padding-inline: .3rem; font-size: clamp(.8rem, 3.8vw, .9rem); }
+  .nav nav a { padding-inline: .38rem; font-size: .72rem; }
 }

@@ -6,6 +6,7 @@ import "./theme.css";
 import { GeistSans } from "geist/font/sans";
 import { cn } from "@/lib/utils";
 import { isPreviewDeployment, siteUrl } from "@/lib/site";
+import { StudioBot } from "@/features/home/StudioBot";
 
 export const metadata: Metadata = {
   title: { default: "Om Parmar | Full-stack MERN developer", template: "%s | Om Parmar" },
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body id="top" className="antialiased">
         <a className="sr-only focus:not-sr-only focus:fixed focus:z-50 ui-button ui-button-primary" href="#content">Skip to content</a>
         {children}
+        <StudioBot />
       </body>
     </html>
   );

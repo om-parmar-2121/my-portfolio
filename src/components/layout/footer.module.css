@@ -1,10 +1,22 @@
-.footer { border-top: 1px solid var(--portfolio-border); background: var(--portfolio-background); }
-.inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.2rem; align-items: start; padding-block: 1.75rem; }
-.location { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin-bottom: .35rem; }
-.inner p { color: var(--portfolio-muted); font-size: .875rem; }
-.name { display: inline-block; font: 1.35rem var(--portfolio-display); margin-bottom: .25rem; }
-.inner nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
-.inner nav a { display: inline-flex; align-items: center; min-height: 2.75rem; }
-@media (max-width: 720px) {
-  .inner { grid-template-columns: minmax(0, 1fr); padding-block-end: 3.5rem; }
+.mark { padding-top: 1.25rem; }
+.footer {
+  border-top: 1px solid var(--rule);
+  background: linear-gradient(180deg, var(--night), var(--portfolio-tint));
+}
+.mark svg { display: block; width: 100%; height: auto; overflow: hidden; }
+.outline { stroke-width: 1.9; opacity: .68; }
+.light, .hoverLight { stroke-width: 2.6; }
+.hoverLight { opacity: 0; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .mark svg:hover .hoverLight { opacity: 1; }
+  .mark svg:hover .light { opacity: 0; }
+}
+.sweep { animation: sweep 11s ease-in-out infinite; }
+@keyframes sweep {
+  0%, 12% { transform: translateX(-360px); }
+  77%, 100% { transform: translateX(1200px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .light { display: none; }
+  .sweep { animation: none; }
 }
