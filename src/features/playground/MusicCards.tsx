@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Pause, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Track } from "@/data/playground";
 import styles from "./playground.module.css";
@@ -19,6 +19,9 @@ export function MusicCards({ tracks }: { tracks: Track[] }) {
   const active = useRef<{ id: string; url: string } | null>(null);
   const session = useRef({ request: 0, timeout: undefined as number | undefined });
   const [playback, setPlayback] = useState<Playback | null>(null);
+  const [elapsed, setElapsed] = useState(0);
+  const [front, setFront] = useState(0);
+  const [mediaDuration, setMediaDuration] = useState<number>();
 
   useEffect(() => {
     const player = audio.current;
@@ -61,6 +64,8 @@ export function MusicCards({ tracks }: { tracks: Track[] }) {
     if (active.current?.id !== track.id || player.error) {
       player.pause();
       player.src = track.src;
+      setElapsed(0);
+      setMediaDuration(undefined);
       active.current = { id: track.id, url: player.src };
       player.load();
     }
@@ -74,14 +79,32 @@ export function MusicCards({ tracks }: { tracks: Track[] }) {
     }
   }
 
-  if (!tracks.length) return null;
+  if (!tracks.length) return <p>No tracks are available yet.</p>;
+  const index = front % tracks.length;
+  const track = tracks[index];
+  const status = playback?.id === track.id ? playback.status : null;
+  const playing = status === "playing" || status === "loading";
+  const duration = status && mediaDuration ? mediaDuration : track.durationSeconds;
+  const change = (step: number) => setFront((value) => (value + tracks.length + step) % tracks.length);
+  const otherTrack = playback?.status === "playing" && playback.id !== track.id
+    ? tracks.find(item => item.id === playback.id) : null;
 
   return (
-    <section className={styles.mediaPanel} aria-labelledby="music-title">
-      <h3 id="music-title">On repeat</h3>
+    <div onKeyDown={event => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      change(event.key === "ArrowRight" ? 1 : -1);
+    }}>
       <audio
         ref={audio}
         preload="none"
+        onLoadedMetadata={(event) => {
+          const player = event.currentTarget;
+          if (player.currentSrc === active.current?.url && Number.isFinite(player.duration)) setMediaDuration(player.duration);
+        }}
+        onTimeUpdate={(event) => {
+          if (event.currentTarget.currentSrc === active.current?.url) setElapsed(event.currentTarget.currentTime);
+        }}
         onWaiting={(event) => {
           const track = active.current;
           if (track && event.currentTarget.currentSrc === track.url && !event.currentTarget.paused) startLoading(track.id);
@@ -99,26 +122,31 @@ export function MusicCards({ tracks }: { tracks: Track[] }) {
           if (track && event.currentTarget.error) report(track.id, "error");
         }}
       />
-      <ul className={styles.tracks}>
-        {tracks.map((track) => {
-          const status = playback?.id === track.id ? playback.status : null;
-          const playing = status === "playing" || status === "loading";
-          return (
-            <li key={track.id} className={styles.track} data-status={status ?? undefined}>
-              <div className={styles.artwork}><Image src={track.artwork} alt="" sizes="60px" fill /></div>
-              <div className={styles.trackInfo}>
-                <h4>{track.title}</h4>
-                <p>{track.artist} <span aria-hidden="true">&middot;</span> {formatDuration(track.durationSeconds)}</p>
-                {status === "loading" && <p role="status">Loading audio&hellip;</p>}
-                {status === "error" && <p className={styles.audioError} role="status">Couldn&rsquo;t play this track. Try again.</p>}
-              </div>
-              <button type="button" className={"ui-button ui-button-icon " + styles.trackButton} aria-label={(playing ? "Pause " : "Play ") + track.title} onClick={() => void toggle(track)}>
-                {playing ? <Pause aria-hidden="true" size={18} fill="currentColor" /> : <Play aria-hidden="true" size={18} fill="currentColor" />}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
+      <div className={styles.musicStack} data-layered={tracks.length > 1}>
+        <article className={styles.track} data-status={status ?? undefined}>
+          <div className={styles.artwork}><Image src={track.artwork} alt="" sizes="84px" fill /></div>
+          <div className={styles.trackInfo}>
+            <h3>{track.title}</h3>
+            <p>{track.artist}{duration ? " · " + formatDuration(duration) : ""}</p>
+            <p>Full track</p>
+            {status === "loading" && <p role="status">Loading audio&hellip;</p>}
+            {status === "error" && <p className={styles.audioError} role="status">Couldn&rsquo;t play this track. Try again.</p>}
+          </div>
+          <button type="button" className={styles.roundButton} aria-label={(playing ? "Pause " : "Play ") + track.title} onClick={() => void toggle(track)}>
+            {playing ? <Pause aria-hidden="true" size={18} fill="currentColor" /> : <Play aria-hidden="true" size={18} fill="currentColor" />}
+          </button>
+          {status && status !== "error" && duration && <progress className={styles.playbackProgress} aria-label={track.title + " playback progress"} max={duration} value={elapsed} />}
+        </article>
+      </div>
+      <div className={styles.caption}>
+        <p role="status" className="sr-only">Track {index + 1} of {tracks.length}: {track.title} by {track.artist}</p>
+        {otherTrack && <p className={styles.nowPlaying}>Playing {otherTrack.title}</p>}
+        <div className={styles.controls}>
+          <button type="button" className={styles.roundButton} aria-label="Previous track" onClick={() => change(-1)}><ArrowLeft size={18} aria-hidden="true" /></button>
+          <span aria-hidden="true">{index + 1} / {tracks.length}</span>
+          <button type="button" className={styles.roundButton} aria-label="Next track" onClick={() => change(1)}><ArrowRight size={18} aria-hidden="true" /></button>
+        </div>
+      </div>
+    </div>
   );
 }

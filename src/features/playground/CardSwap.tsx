@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import type { Photo } from "@/data/playground";
 import styles from "./playground.module.css";
@@ -10,9 +11,10 @@ export function CardSwap({ photos }: { photos: Photo[] }) {
   const [front, setFront] = useState(0);
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const count = photos.length;
-  if (!count) return null;
+  if (!count) return <p>No photographs are available yet.</p>;
 
   const activeIndex = front % count;
+  const selected = photos[activeIndex];
   const change = (step: number) => setFront((index) => (index % count + count + step) % count);
 
   function finishSwipe(event: PointerEvent<HTMLDivElement>) {
@@ -25,16 +27,13 @@ export function CardSwap({ photos }: { photos: Photo[] }) {
   }
 
   return (
-    <section
-      className={styles.mediaPanel}
-      aria-labelledby="photography-title"
+    <div
       onKeyDown={(event) => {
         if (count < 2 || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
         event.preventDefault();
         change(event.key === "ArrowRight" ? 1 : -1);
       }}
     >
-      <h3 id="photography-title">Photography</h3>
       <div
         className={styles.stack}
         onPointerDown={(event) => {
@@ -61,13 +60,18 @@ export function CardSwap({ photos }: { photos: Photo[] }) {
           );
         })}
       </div>
-      <p className={styles.caption} role="status">{photos[activeIndex].caption} <span>{activeIndex + 1} / {count}</span></p>
-      {count > 1 && (
-        <div className={styles.controls}>
-          <button type="button" className="ui-button ui-button-secondary" onClick={() => change(-1)}>Previous photo</button>
-          <button type="button" className="ui-button ui-button-secondary" onClick={() => change(1)}>Next photo</button>
+      <div className={styles.caption}>
+        <div>
+          <p role="status">{selected.caption}<span className="sr-only">Photo {activeIndex + 1} of {count}. {selected.alt}</span></p>
         </div>
-      )}
-    </section>
+        {count > 1 && (
+          <div className={styles.controls}>
+            <button type="button" className={styles.roundButton} aria-label="Previous photo" onClick={() => change(-1)}><ArrowLeft size={18} aria-hidden="true" /></button>
+            <span aria-hidden="true">{activeIndex + 1} / {count}</span>
+            <button type="button" className={styles.roundButton} aria-label="Next photo" onClick={() => change(1)}><ArrowRight size={18} aria-hidden="true" /></button>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
