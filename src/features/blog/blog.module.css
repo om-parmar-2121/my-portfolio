@@ -1,0 +1,17 @@
+.index { margin-top: .7rem; }
+.index li { border-top: 1px solid var(--rule); padding: clamp(1.1rem, 3vw, 2.25rem) 0; }
+.index li:last-child { border-bottom: 1px solid var(--rule); }
+.index h2 { font: clamp(1.55rem, 3.6vw, 3rem)/1.14 var(--display); max-width: 30ch; margin-block: .25rem .5rem; }
+.index h2 a { display: inline-block; min-height: 44px; }
+.index h2 svg { display: inline-block; color: var(--interactive); }
+.index a:hover { color: var(--interactive); }
+.index p:last-child { color: var(--sky-muted); max-width: 62ch; }
+.meta { color: var(--sky-muted); font: .75rem/1.5 var(--meta); }
+.select { appearance: auto; }
+.article { width: min(100%, 58rem); margin-inline: auto; }
+.back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 1rem; }
+.article h1 { margin: .65rem 0 1rem; }
+.byline { margin-top: 1rem; }
+.body { display: grid; gap: 1.2rem; max-width: 67ch; margin-top: 1.65rem; padding-block: 1.65rem; border-block: 1px solid var(--rule); font-size: clamp(1rem, 1.7vw, 1.15rem); }
+.reference { margin-top: 1.3rem; }
+.reference a { display: inline-flex; align-items: center; min-height: 44px; }

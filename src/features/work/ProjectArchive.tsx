@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import type { ProjectItem } from "@/data/projects";
-import { ProjectCard } from "./ProjectCard";
-import styles from "./work.module.css";
+import { ProjectIndex } from "./ProjectIndex";
 
 export function ProjectArchive({ projects }: { projects: ProjectItem[] }) {
   const [query, setQuery] = useState("");
@@ -20,9 +19,7 @@ export function ProjectArchive({ projects }: { projects: ProjectItem[] }) {
         </label>
         <p role="status">{matches.length ? matches.length + (matches.length === 1 ? " project" : " projects") : "No projects match your search."}</p>
       </div>
-      <div className={styles.archiveGrid}>
-        {matches.map((project) => <ProjectCard key={project.id} project={project} compact />)}
-      </div>
+      <ProjectIndex projects={matches} heading="h2" />
     </>
   );
 }
