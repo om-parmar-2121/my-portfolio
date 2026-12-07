@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { SlideLoader } from "@/components/ui/SlideLoader";
+import { PhasesLoader } from "@/components/ui/PhasesLoader";
 import { contactFields, contactKeys, validateContact, type ContactErrors, type ContactValues } from "./fields";
 import styles from "./contact.module.css";
 
@@ -61,11 +61,14 @@ export function ContactForm({ configured }: { configured: boolean }) {
     }
   }
 
+  if (!configured) {
+    return null;
+  }
+
   return (
     <form className={styles.form} onSubmit={send} noValidate>
       <h3>Send a message</h3>
-      {!configured && <p className={styles.formNote}>The form is unavailable. You can still email me directly.</p>}
-      <fieldset disabled={status === "sending" || !configured}>
+      <fieldset disabled={status === "sending"}>
         {contactKeys.map((key) => {
           const field = contactFields[key];
           const id = "contact-" + key;
@@ -86,7 +89,7 @@ export function ContactForm({ configured }: { configured: boolean }) {
           );
         })}
         <button className="ui-button ui-button-primary" type="submit">
-          {status === "sending" && <SlideLoader label="" size={20} />}
+          {status === "sending" && <PhasesLoader label="" size={20} />}
           {status === "sending" ? "Sending…" : "Send message"}
         </button>
       </fieldset>
