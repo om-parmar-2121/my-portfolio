@@ -3,7 +3,7 @@ import { Eclipse } from "@/features/observatory/Eclipse";
 import { FeaturedWork } from "@/features/work/FeaturedWork";
 import { About } from "@/features/home/About";
 import { CrossedStrips } from "@/features/home/CrossedStrips";
-import { TechConstellation } from "@/features/home/TechConstellation";
+import { TechStack } from "@/features/home/TechStack";
 import { DeveloperActivity } from "@/features/activity/DeveloperActivity";
 import { Contact } from "@/features/contact/Contact";
 import { profileData } from "@/data/profile";
@@ -18,7 +18,7 @@ export default function HomePage() {
       <ObservatoryHero />
       <CrossedStrips />
       <About />
-      <TechConstellation />
+      <TechStack />
       <FeaturedWork />
       <DeveloperActivity />
       <Contact />

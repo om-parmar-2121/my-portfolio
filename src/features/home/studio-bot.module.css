@@ -1,0 +1,52 @@
+.widget {
+  --gap: .375rem;
+  --bottom: max(.75rem, env(safe-area-inset-bottom));
+  --top: max(.5rem, env(safe-area-inset-top));
+  --tile: min(46px, calc((100dvh - var(--bottom) - var(--top) - var(--gap)) / 2));
+  --step: calc(var(--tile) + var(--gap));
+  position: fixed;
+  right: max(.75rem, env(safe-area-inset-right));
+  bottom: var(--bottom);
+  z-index: 25;
+}
+
+.robot, .glass {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--tile);
+  height: var(--tile);
+  border-radius: .85rem;
+  color: var(--interactive);
+  cursor: pointer;
+}
+
+.robot {
+  z-index: 2;
+  background: var(--raised);
+  border: 1px solid var(--portfolio-control-border);
+}
+
+.robot:active { color: var(--gold); }
+.eyes { display: flex; gap: .4rem; }
+.eyes i { width: .32rem; height: .6rem; background: currentColor; border-radius: .2rem; }
+
+.music {
+  position: absolute;
+  right: 0;
+}
+
+.music { bottom: var(--step); z-index: 1; }
+.music { transform: translateY(calc(var(--step) * var(--rise, 0))); }
+.glass {
+  background: color-mix(in srgb, var(--raised) 75%, transparent);
+  backdrop-filter: blur(12px);
+  border: 1px solid color-mix(in srgb, var(--interactive) 55%, transparent);
+}
+
+.spinner { animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(1turn); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
+}

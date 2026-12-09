@@ -1,105 +1,88 @@
-"use client";
+﻿"use client";
 
-import { Minus, Plus, X } from "lucide-react";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { photos, tracks } from "@/data/playground";
-import { CardSwap } from "@/features/playground/CardSwap";
-import { MusicCards } from "@/features/playground/MusicCards";
-import styles from "@/features/playground/playground.module.css";
+import { LoaderCircle, Music2, Pause, RotateCcw } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import styles from "./studio-bot.module.css";
 
-const sections = ["Gallery", "Music"] as const;
-type Section = (typeof sections)[number];
+const song = "Young And Beautiful";
+const audioSource = "/assets/music/Lana%20Del%20Rey%20-%20Young%20And%20Beautiful.opus";
 
 export function StudioBot() {
-  const pathname = usePathname();
-  return <PlaygroundLauncher key={pathname} />;
-}
-
-function PlaygroundLauncher() {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const launcher = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
-  const [mini, setMini] = useState(false);
-  const [section, setSection] = useState<Section>("Gallery");
+  const [status, setStatus] = useState<"idle" | "loading" | "playing" | "error">("idle");
+  const robot = useRef<HTMLButtonElement>(null);
+  const eyes = useRef<HTMLSpanElement>(null);
+  const audio = useRef<HTMLAudioElement>(null);
+  const request = useRef(0);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
-    const robot = launcher.current;
-    function updateVisibility() {
-      robot?.toggleAttribute("data-paused", document.hidden);
+    if (!open) return;
+    function dismiss(event: KeyboardEvent) {
+      if (event.key !== "Escape" || event.defaultPrevented || document.querySelector("dialog[open]")) return;
+      event.preventDefault();
+      setOpen(false);
+      robot.current?.focus();
     }
 
-    updateVisibility();
-    document.addEventListener("visibilitychange", updateVisibility);
-    return () => document.removeEventListener("visibilitychange", updateVisibility);
-  }, []);
+    document.addEventListener("keydown", dismiss);
+    return () => document.removeEventListener("keydown", dismiss);
+  }, [open]);
 
-  function show() {
-    if (!dialog.current || dialog.current.open) return;
-    dialog.current.showModal();
-    setOpen(true);
-    dialog.current.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
+  function handleRobot() {
+    setOpen(visible => !visible);
+    if (reducedMotion) return;
+    eyes.current?.getAnimations().forEach(animation => animation.cancel());
+    eyes.current?.animate([{ transform: "scaleY(1)" }, { transform: "scaleY(.12)" }, { transform: "scaleY(1)" }], 320);
   }
 
-  function close() {
-    const panel = dialog.current;
-    panel?.querySelector("audio")?.pause();
-    panel?.close();
+  async function toggleSong() {
+    const player = audio.current;
+    if (!player) return;
+    const attempt = ++request.current;
+    if (!player.paused) {
+      player.pause();
+      setStatus("idle");
+      return;
+    }
+
+    if (player.error) player.load();
+    setStatus("loading");
+    try {
+      await player.play();
+      if (attempt === request.current && !player.paused) setStatus("playing");
+    } catch {
+      if (attempt === request.current) setStatus("error");
+    }
   }
 
-  function handleClose() {
-    setOpen(false);
-    launcher.current?.focus({ preventScroll: true });
-  }
+  const action = { idle: "Play", loading: "Cancel loading", playing: "Pause", error: "Retry" }[status];
 
-  function handleTabs(event: KeyboardEvent<HTMLDivElement>) {
-    const next = event.key === "Home" ? "Gallery" : event.key === "End" ? "Music"
-      : event.key === "ArrowLeft" || event.key === "ArrowRight"
-        ? section === "Gallery" ? "Music" : "Gallery" : null;
-    if (!next) return;
-    event.preventDefault();
-    setSection(next);
-    event.currentTarget.querySelector<HTMLElement>(`[data-section="${next}"]`)?.focus();
-  }
+  return <div className={styles.widget}>
+    <audio ref={audio} src={audioSource} preload="none"
+      onWaiting={event => { if (!event.currentTarget.paused) setStatus("loading"); }}
+      onPlaying={event => { if (!event.currentTarget.paused) setStatus("playing"); }}
+      onPause={event => { if (event.currentTarget.paused && !event.currentTarget.error) setStatus("idle"); }}
+      onEnded={() => setStatus("idle")}
+      onError={() => setStatus("error")} />
+    <button type="button" ref={robot} className={styles.robot} aria-label="Robot music menu"
+      aria-expanded={open} aria-controls="robot-music-control" onClick={handleRobot}>
+      <span className={styles.eyes} ref={eyes} aria-hidden="true"><i /><i /></span>
+    </button>
 
-  return (
-    <>
-      <button type="button" ref={launcher} className={styles.robot} aria-label="Open Playground robot"
-        aria-haspopup="dialog" aria-expanded={open} data-mini={mini} onClick={show}>
-        <span className={styles.face} aria-hidden="true"><i /><i /></span>
+    <motion.div id="robot-music-control" className={styles.music} inert={!open}
+      initial={false} animate={{ "--rise": open ? 0 : 1, opacity: open ? 1 : 0 }}
+      transition={{ duration: reducedMotion ? 0 : .22, ease: "easeOut" }}>
+      <button type="button" className={styles.glass} aria-label={action + " " + song} onClick={() => void toggleSong()}>
+        {status === "loading" ? <LoaderCircle size={21} className={styles.spinner} aria-hidden="true" />
+          : status === "playing" ? <Pause size={21} aria-hidden="true" />
+          : status === "error" ? <RotateCcw size={21} aria-hidden="true" />
+          : <Music2 size={21} aria-hidden="true" />}
       </button>
-      <dialog ref={dialog} className={styles.dialog} aria-labelledby="media-title" data-lenis-prevent
-        onClose={handleClose}
-        onCancel={event => { event.preventDefault(); close(); }}
-        onClick={event => { if (event.target === event.currentTarget) close(); }}>
-        <div className={styles.dialogSurface}>
-          <div className={styles.dialogHeader}>
-            <h2 id="media-title">Playground</h2>
-            <div className={styles.controls}>
-              <button type="button" className={styles.roundButton} aria-label={mini ? "Restore robot size" : "Minimise robot"}
-                onClick={() => { setMini(!mini); close(); }}>
-                {mini ? <Plus size={18} aria-hidden="true" /> : <Minus size={18} aria-hidden="true" />}
-              </button>
-              <button type="button" className={styles.roundButton} aria-label="Close Playground" onClick={close}>
-                <X size={20} aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-          <div className={styles.tabs} role="tablist" aria-label="Playground sections" onKeyDown={handleTabs}>
-            {sections.map(name => (
-              <button key={name} type="button" role="tab" id={`media-tab-${name}`} data-section={name}
-                aria-selected={section === name} aria-controls={`media-panel-${name}`}
-                tabIndex={section === name ? 0 : -1} onClick={() => setSection(name)}>{name}</button>
-            ))}
-          </div>
-          <div className={styles.mediaPanel} role="tabpanel" id="media-panel-Gallery" aria-labelledby="media-tab-Gallery" hidden={section !== "Gallery"}>
-            {open && <CardSwap photos={photos} />}
-          </div>
-          <div className={styles.mediaPanel} role="tabpanel" id="media-panel-Music" aria-labelledby="media-tab-Music" hidden={section !== "Music"}>
-            {open && <MusicCards tracks={tracks} />}
-          </div>
-        </div>
-      </dialog>
-    </>
-  );
+    </motion.div>
+    <span role="status" className="sr-only">
+      {open && status === "error" ? song + " is unavailable. Try again." : ""}
+    </span>
+  </div>;
 }
