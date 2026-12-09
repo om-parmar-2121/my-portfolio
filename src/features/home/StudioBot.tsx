@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import styles from "./studio-bot.module.css";
 
 const song = "Young And Beautiful";
-const audioSource = "/assets/music/Lana%20Del%20Rey%20-%20Young%20And%20Beautiful.opus";
+const audioSource = "https://g4lc83zkmvefwphp.public.blob.vercel-storage.com/Lana%20Del%20Rey%20-%20Young%20And%20Beautiful.opus";
 
 export function StudioBot() {
   const [open, setOpen] = useState(false);
@@ -31,6 +31,11 @@ export function StudioBot() {
   }, [open]);
 
   function handleRobot() {
+    const player = audio.current;
+    if (!open && status === "idle" && player && !player.hasAttribute("src")) {
+      player.preload = "metadata";
+      player.src = audioSource;
+    }
     setOpen(visible => !visible);
     if (reducedMotion) return;
     eyes.current?.getAnimations().forEach(animation => animation.cancel());
@@ -60,7 +65,7 @@ export function StudioBot() {
   const action = { idle: "Play", loading: "Cancel loading", playing: "Pause", error: "Retry" }[status];
 
   return <div className={styles.widget}>
-    <audio ref={audio} src={audioSource} preload="none"
+    <audio ref={audio} preload="none"
       onWaiting={event => { if (!event.currentTarget.paused) setStatus("loading"); }}
       onPlaying={event => { if (!event.currentTarget.paused) setStatus("playing"); }}
       onPause={event => { if (event.currentTarget.paused && !event.currentTarget.error) setStatus("idle"); }}
