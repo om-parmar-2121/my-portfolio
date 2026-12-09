@@ -78,7 +78,29 @@
   .brand { justify-self: start; }
 }
 @media (max-width: 720px) {
-  .nav { gap: .25rem .6rem; padding-block: .5rem .25rem; }
-  .nav nav { order: 3; flex: 1 0 100%; gap: .15rem; margin-inline: -.3rem; }
-  .nav nav a { padding-inline: .38rem; font-size: .72rem; }
+  .nav {
+    flex-wrap: nowrap;
+    gap: clamp(.25rem, 2vw, 1rem);
+    min-height: 3.5rem;
+    padding-block: .3rem;
+  }
+
+  .brand {
+    order: 1;
+    flex: 0 0 2.75rem;
+    justify-content: center;
+  }
+
+  .brand img { width: 2.5rem; height: 2.5rem; }
+  .nav nav {
+    flex: 1 1 auto;
+    justify-content: space-between;
+    gap: clamp(.15rem, 1vw, .65rem);
+  }
+  .nav nav a {
+    min-width: 0;
+    padding-inline: clamp(.15rem, 1vw, .38rem);
+    font-size: clamp(.6rem, 2.2vw, .72rem);
+    letter-spacing: .045em;
+  }
 }
