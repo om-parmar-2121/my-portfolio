@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit --incremental false"
   },
   "dependencies": {
+    "@next/third-parties": "^16.5.1",
     "@tsparticles/engine": "^4.6.0",
     "@tsparticles/react": "^4.6.0",
     "@tsparticles/slim": "^4.6.0",

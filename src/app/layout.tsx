@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { GoogleTagManager } from "@next/third-parties/google";
 import type { ReactNode } from "react";
 import { profileData } from "@/data/profile";
 import "./globals.css";
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a className="sr-only focus:not-sr-only focus:fixed focus:z-50 ui-button ui-button-primary" href="#content">Skip to content</a>
         {children}
         <StudioBot />
+        <GoogleTagManager gtmId="GTM-WXNGQ8CB" />
       </body>
     </html>
   );
